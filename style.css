@@ -1,0 +1,76 @@
+/* The look of the game (public/game/style.css): ink, paper, strong colours, straight lines, two corners cut off. */
+@font-face { font-family: 'Big Shoulders'; font-weight: 900; font-display: swap; src: url(fonts/big-shoulders-latin-900-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 500; font-display: swap; src: url(fonts/barlow-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 700; font-display: swap; src: url(fonts/barlow-latin-700-normal.woff2) format('woff2'); }
+:root { color-scheme: light; --ink: #12111c; --soft: #565b70; --paper: #f4f6fa; --haze: #dfe5ee; --yellow: #ffe019; --orange: #ff4326; --type: Barlow, 'Helvetica Neue', Arial, sans-serif; --head: 'Big Shoulders', Impact, 'Arial Narrow', sans-serif; --cut: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px); }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { color: var(--ink); background: #eef1f6; font: 500 16px/1.35 var(--type); }
+#game { position: fixed; inset: 0; width: 100%; height: 100dvh; border: 0; }
+[hidden] { display: none !important; }
+
+#sheet { width: min(100% - 16px, 460px); max-height: calc(100dvh - 24px); margin: auto auto max(8px, env(safe-area-inset-bottom)); padding: 16px; overflow: hidden auto; overscroll-behavior: contain; border: 3px solid var(--ink); background: #fff; color: var(--ink); }
+#sheet::backdrop { background: rgba(18, 17, 28, .6); }
+#sheet[open] { animation: rise .25s cubic-bezier(.2, 1, .4, 1); }
+@keyframes rise { from { transform: translateY(40px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #sheet[open] { animation: none; } }
+header { margin-bottom: 8px; display: flex; align-items: flex-start; gap: 10px; }
+h1, h2 { margin: 0; font: 900 28px/1 var(--head); text-transform: uppercase; }
+header h1 { flex: 1; padding-top: 8px; overflow-wrap: anywhere; }
+h2 { margin: 22px 0 6px; font-size: 20px; }
+p { margin: 10px 0; }
+.soft { color: var(--soft); font-size: 14px; }
+.bad { color: #b3230c; font-weight: 700; }
+a { color: inherit; }
+
+button { min-height: 44px; padding: 8px 16px; border: 0; clip-path: var(--cut); background: var(--haze); color: var(--ink); font: 700 16px/1.1 var(--type); cursor: pointer; touch-action: manipulation; }
+a.button { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; clip-path: var(--cut); background: var(--haze); font-weight: 700; text-decoration: none; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #8450f5; outline-offset: -3px; }
+button:disabled { opacity: .45; cursor: default; }
+.main { display: block; width: 100%; min-height: 54px; margin-top: 12px; background: var(--yellow); font-size: 18px; }
+.plain { background: none; text-decoration: underline; padding-inline: 4px; }
+.danger { background: var(--orange); }
+.x { flex: none; width: 44px; padding: 0; font-size: 22px; }
+input[type=email], input[type=text] { width: 100%; height: 54px; padding: 0 12px; border: 3px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); font: 700 20px var(--type); }
+.code { letter-spacing: 6px; text-align: center; }
+label.switch { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+label.switch span { flex: 1; }
+label.switch small { display: block; color: var(--soft); font-size: 14px; }
+label.switch input { flex: none; width: 26px; height: 26px; accent-color: var(--ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.row > span { flex: 1; min-width: 120px; }
+
+.tabs { display: flex; gap: 6px; margin: 12px 0 8px; }
+.tabs button { flex: 1; min-width: 0; padding-inline: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabs [aria-pressed=true] { background: var(--ink); color: #fff; }
+.date { display: flex; align-items: center; justify-content: space-between; }
+.date button { width: 48px; padding: 0; font-size: 20px; }
+ol { margin: 8px 0; padding: 0; list-style: none; min-height: 60px; }
+ol li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto; align-items: center; gap: 1px 8px; min-height: 48px; padding: 4px 6px; border-top: 1.5px solid var(--haze); }
+ol li.me { background: var(--yellow); }
+ol li.gap { margin-top: 14px; border-top: 3px solid var(--ink); }
+ol li .place { grid-row: 1 / 3; font: 900 22px/1 var(--head); }
+ol li b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ol li .name { display: block; width: 100%; min-height: 26px; padding: 0; overflow: hidden; background: none; color: inherit; clip-path: none; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+ol li small { grid-column: 2; color: var(--soft); font-size: 13px; }
+ol li.me small { color: var(--ink); }
+ol li time { grid-column: 3; grid-row: 1 / 3; font: 700 17px var(--type); font-variant-numeric: tabular-nums; }
+ol li button { grid-column: 4; grid-row: 1 / 3; width: 44px; padding: 0; background: var(--ink); color: #fff; }
+
+main { max-width: 680px; margin: 0 auto; padding: 24px 16px 60px; }
+main h1 { font-size: 40px; }
+main table { width: 100%; border-collapse: collapse; font-size: 15px; }
+main td, main th { padding: 8px 8px 8px 0; border-top: 1.5px solid var(--ink); text-align: left; vertical-align: top; }
+
+/* Only in the demo */
+#demo { position: fixed; z-index: 1; inset: 0 0 auto; min-height: 0; height: 28px; padding: 0 12px; clip-path: none; color: #fff; font-size: 14px; background: #b3230c; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#demo.news { background: var(--yellow); color: var(--ink); }
+#game { inset: 28px 0 0; height: calc(100dvh - 28px); }
+#about { width: min(100% - 16px, 460px); max-height: calc(100dvh - 24px); overflow: hidden auto; margin: auto; padding: 16px; border: 3px solid var(--ink); background: #fff; color: var(--ink); }
+#about::backdrop, #over::backdrop { background: rgba(18, 17, 28, .6); }
+#about ul { margin: 10px 0; padding-left: 20px; } #about li { margin: 8px 0; }
+#over { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: #eef1f6; }
+#over[open] { display: flex; flex-direction: column; } #over button { flex: none; margin: 8px; } #over iframe { flex: 1; width: 100%; border: 0; }
+.demo-note { padding: 8px 10px; background: #fff3b0; font-size: 14px; }
+#pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+#pick [aria-pressed=true] { background: var(--yellow); color: var(--ink); }

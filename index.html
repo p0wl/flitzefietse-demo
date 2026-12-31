@@ -1,0 +1,55 @@
+<!doctype html>
+<html data-friend data-version="8ffdeb9 demo" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#12111c">
+<title>Flitzefietse</title>
+<meta name="description" content="A bike race through Hamburg, Berlin, Paris and Amsterdam. Draw your way, time the traffic lights, and see how you rank.">
+<meta property="og:title" content="Flitzefietse">
+<meta property="og:description" content="A bike race through Hamburg, Berlin, Paris and Amsterdam. Draw your way, time the traffic lights, and see how you rank.">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/180.png">
+<link rel="stylesheet" href="./style.css">
+<script>// Keeps what the browser refuses to keep, as long as the page is open or loaded again. Runs before everything else, in the page around the game.
+(() => {
+  try { localStorage.setItem('demo.try', '1'); localStorage.removeItem('demo.try'); return; } catch {}
+  const all = {};
+  const add = (name, value) => Object.defineProperty(all, name, { value });
+  add('getItem', (k) => (Object.hasOwn(all, k) && typeof all[k] === 'string' ? all[k] : null));
+  add('setItem', (k, v) => { all[k] = String(v); changed(); });
+  add('removeItem', (k) => { delete all[k]; changed(); });
+  try { Object.assign(all, history.state); } catch {}
+  const put = history.replaceState.bind(history);
+  const save = () => { try { put({ ...all }, ''); } catch {} };
+  let soon;
+  const changed = () => { clearTimeout(soon); soon = setTimeout(save, 500); };
+  addEventListener('beforeunload', save);
+  window.keeps = all;
+  Object.defineProperty(window, 'localStorage', { value: all, configurable: true });
+})();
+</script>
+<script>window.PAGES = { '/rules.html': './rules.html' };</script>
+<script type="module" src="./demo.js"></script>
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<button id="demo" type="button">Demo</button>
+<dialog id="about" aria-labelledby="about-title">
+<h1 id="about-title">Flitzefietse</h1>
+<p>A bike race through real cities. Draw your way to the goal, pick your bike, time the traffic lights, and see how you rank.</p>
+<h2>Pick a city</h2>
+<div id="pick"></div>
+<p>In the real game, everyone gets the same city, and a new one each day.</p>
+<h2>This is a demo</h2>
+<p>The other players are made up. Nothing is sent, and everything you do stays on this device. After a ride, tap your place to log in and join the ranking. No real email needed.</p>
+<button class="main" type="button" autofocus>Let’s ride</button>
+<button class="plain" id="afresh" type="button">Start over</button>
+</dialog>
+<dialog id="over"><button type="button">Back to the game</button><iframe title="More about Flitzefietse"></iframe></dialog>
+<iframe id="game" src="./game/index.html" title="Flitzefietse" allow="screen-wake-lock; web-share; clipboard-write; autoplay"></iframe>
+<dialog id="sheet" aria-labelledby="title"></dialog>
+<noscript>Flitzefietse needs JavaScript.</noscript>
+</body>
+</html>

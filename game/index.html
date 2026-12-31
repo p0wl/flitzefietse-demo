@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Flitzefietse</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%2312111c' d='M1 32 17 4h30l16 28-16 28H17z'/%3E%3Cpath fill='%23ffe019' d='M6 32 19.500 8.500h25L58 32 44.500 55.500h-25z'/%3E%3Cg fill='none' stroke='%2312111c' stroke-width='4.500' stroke-linejoin='round' stroke-linecap='round'%3E%3Ccircle cx='20.500' cy='37.500' r='8'/%3E%3Ccircle cx='43.500' cy='37.500' r='8'/%3E%3Cpath d='M20.500 37.500 26.500 25h13.500l-8 12.500zM26.500 25l5.500 12.500M37.500 19.500h4l2 18M23.500 21.500h6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<script>try { if (parent !== window && parent.claude) window.claude = { use: (...a) => parent.claude.use(...a) }; if (parent.keeps) Object.defineProperty(window, 'localStorage', { value: parent.keeps, configurable: true }); } catch {}</script>
+<body class="home">
+<canvas id="stage" aria-label="City map. Draw a way from the bike to the goal."></canvas>
+<main id="home">
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="corner"><span id="greeting"></span><button id="ranking" type="button" aria-label="Ranking" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M4 20v-7h5v7M9 20V5h6v15M15 20v-10h5v10M3 20h18"/></svg></button><button class="menu" type="button" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4.500 7h15M4.500 12h15M4.500 17h15"/></svg></button></div>
+<button id="stats" type="button" aria-label="Your profile" hidden></button>
+<div id="start">
+<div id="now"><small>Today</small><h1 id="today"></h1><canvas id="today-badge" aria-hidden="true"></canvas></div>
+<div id="levels" role="group" aria-label="Today's challenges"></div>
+<button id="local" type="button"></button>
+<button id="begin" class="big" type="button">Take a first ride</button>
+<button id="straight" type="button" hidden>Skip it, show me the challenges</button>
+<div id="days">
+<button id="yesterday" type="button" hidden><b><svg class="ic" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Yesterday</b><span id="was"></span></button>
+<button id="roam" type="button"><b>Tomorrow<svg class="ic" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></b><span id="hint"></span></button>
+</div>
+<button id="trouble" type="button" hidden>Something went wrong. Tell us</button>
+</div>
+</main>
+<section id="choose" aria-labelledby="choose-city">
+<header><button id="back" type="button" aria-label="Back"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5.5M11.5 5.5 5 12l6.5 6.5"/></svg></button><canvas id="city-badge" aria-hidden="true"></canvas><h2><small id="when"></small><span id="choose-city"></span><select id="pick-city" aria-label="City" hidden></select></h2><button class="menu" type="button" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4.500 7h15M4.500 12h15M4.500 17h15"/></svg></button></header>
+<div id="atlas" role="group" aria-label="Challenges on the map"></div>
+<div id="sheet">
+<div id="about" role="status"><b></b><em></em><span></span><button id="share-day" type="button" aria-label="Share your times of the day" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V4m-4.500 4L12 3.500 16.500 8M6 12.500V19a1.500 1.500 0 0 0 1.500 1.500h9A1.500 1.500 0 0 0 18 19v-6.500"/></svg></button></div>
+<p id="choose-hint"></p>
+<div id="options" role="group" aria-label="Challenge"></div>
+<div id="garage" role="group" aria-label="Bike">
+<canvas id="stand" aria-hidden="true" hidden></canvas>
+<p id="power" hidden><b></b><span></span></p>
+<div id="stable">
+</div>
+<p id="traits" role="status"><b></b><span></span></p>
+</div>
+<div id="off">
+<button id="show" type="button" hidden><svg class="ic" viewBox="0 0 24 24"><path class="fill" d="m12 4 2.4 5.2 5.6.7-4.1 3.9 1.1 5.6-5-2.8-5 2.8 1.1-5.6L4 9.9l5.6-.7z"/></svg>Best way</button>
+<button id="go" class="big" type="button"><svg class="ic" viewBox="0 0 24 24"><path class="fill" d="M7 5.5v13l11-6.5z"/></svg><span id="go-text">Ride</span></button>
+</div>
+</div>
+</section>
+<i id="sweep" aria-hidden="true"></i>
+<header id="top">
+<div id="where"><button id="leave" type="button" aria-label="Back to the start screen"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5.5M11.5 5.5 5 12l6.5 6.5"/></svg></button><span id="city"></span><i id="perk" hidden></i></div>
+<b id="time">0:00</b>
+<canvas id="hills" aria-hidden="true"></canvas>
+<div id="progress"><i id="done"></i><i id="mark-Bronze" class="mark Bronze" hidden></i><i id="mark-Silver" class="mark Silver" hidden></i><i id="mark-Gold" class="mark Gold" hidden></i><i id="dot"></i></div>
+<p id="note" role="status"></p>
+<form id="find" role="search" autocomplete="off" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5 20 20"/></svg><input id="find-text" type="search" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Search a street or landmark" placeholder="Street or landmark"></form>
+<ul id="found" hidden></ul>
+<div id="marks"><span id="medals" aria-label="Times to beat"></span><span id="best"></span></div>
+<div id="below"><button id="skip-first" type="button">Skip</button><button class="menu" type="button" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4.500 7h15M4.500 12h15M4.500 17h15"/></svg></button></div>
+</header>
+<p id="call" role="status"></p>
+<div id="launch" role="status" hidden><canvas id="badge" aria-hidden="true"></canvas><b id="hello"></b><span id="plan-today"></span></div>
+<div id="low">
+<div id="lesson" role="status"><i id="lesson-icon" aria-hidden="true"></i><div><b id="lesson-title"></b><span id="lesson-text"></span></div></div>
+<div id="tools">
+<button id="undo" type="button" aria-label="Undo"><svg class="ic" viewBox="0 0 24 24"><path d="M8.5 5 4.5 9l4 4M5 9h9a5 5 0 0 1 0 10h-4"/></svg></button>
+<button id="clear" type="button" aria-label="Clear the way"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M10 4h4M7 7l1 13h8l1-13M10.5 11v5m3-5v5"/></svg></button>
+</div>
+<button id="reset-jokers" type="button" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.3-5.2M7 3v4h4"/></svg>Reset jokers</button>
+<div id="deck">
+<button id="boost" type="button" aria-label="Jokers"><span id="pips"><svg class="k-light" viewBox="0 0 24 32"><rect x="3" y="1" width="18" height="30" rx="7"/><circle cx="12" cy="10" r="4.5"/><circle class="go" cx="12" cy="21.5" r="5.5"/></svg><svg class="k-smooth" viewBox="0 0 28 32"><g class="stone"><rect x="1" y="4" width="8" height="7" rx="2.5"/><rect x="11" y="4" width="8" height="7" rx="2.5"/><rect x="5" y="13" width="8" height="7" rx="2.5"/><rect x="15" y="13" width="6" height="7" rx="2.5"/></g><path class="flat" d="M2 26.5h24"/></svg><svg class="k-wind" viewBox="0 0 30 32"><path d="M2 12h15a4.5 4.5 0 1 0-4.5-4.5M2 18h22a4 4 0 1 1-4 4M2 24h10a3 3 0 1 1-3 3"/></svg></span><span id="offer"></span></button>
+<button id="gust" type="button" hidden><svg class="k-wind" viewBox="0 0 30 32"><path d="M2 12h15a4.5 4.5 0 1 0-4.5-4.5M2 18h22a4 4 0 1 1-4 4M2 24h10a3 3 0 1 1-3 3"/></svg><b>Tailwind</b><i id="left" aria-hidden="true"></i></button>
+</div>
+<button id="own" type="button" hidden></button>
+<div id="result" role="status" hidden><svg id="prize" viewBox="0 0 80 80"><path class="rim" d="M0 40 20 4H60L80 40 60 76H20Z"/><path class="plate" d="M4.500 40 22.500 8H57.500L75.500 40 57.500 72H22.500Z"/><path class="shade" d="M4.500 40 22.500 8H40V72H22.500Z"/><g class="three"><path class="" d="M22 29L40 16L58 29V37L40 24L22 37Z"/><path class="" d="M22 44L40 31L58 44V52L40 39L22 52Z"/><path class="" d="M22 59L40 46L58 59V67L40 54L22 67Z"/></g><g class="two"><path class="" d="M22 36L40 23L58 36V44L40 31L22 44Z"/><path class="" d="M22 52L40 39L58 52V60L40 47L22 60Z"/></g><g class="one"><path class="" d="M22 44L40 31L58 44V52L40 39L22 52Z"/></g><path class="star" d="m40 22 5.400 11.500 12.600 1.500-9.300 8.500 2.500 12.500L40 49.800 28.800 56l2.500-12.500L22 35l12.600-1.500z"/></svg><div><b id="prize-name"></b><span id="prize-best"></span><span id="prize-next"></span><button id="standing" type="button" hidden></button></div></div>
+<div id="past" hidden>
+<div><b>Best way found</b><b id="past-best"></b><span id="past-best-how"></span></div>
+<div class="mine"><b>Your best ride</b><b id="past-mine"></b><span id="past-mine-how"></span></div>
+</div>
+<ul id="legend">
+<li><svg class="k-light" viewBox="0 0 24 32"><rect x="3" y="1" width="18" height="30" rx="7"/><circle cx="12" cy="10" r="4.5"/><circle class="go" cx="12" cy="21.5" r="5.5"/></svg><b>Green light</b><span>No waiting there</span></li>
+<li><svg class="k-smooth" viewBox="0 0 28 32"><g class="stone"><rect x="1" y="4" width="8" height="7" rx="2.5"/><rect x="11" y="4" width="8" height="7" rx="2.5"/><rect x="5" y="13" width="8" height="7" rx="2.5"/><rect x="15" y="13" width="6" height="7" rx="2.5"/></g><path class="flat" d="M2 26.5h24"/></svg><b>Smooth cobbles</b><span>No slowdown for 500 m</span></li>
+<li><svg class="k-wind" viewBox="0 0 30 32"><path d="M2 12h15a4.5 4.5 0 1 0-4.5-4.5M2 18h22a4 4 0 1 1-4 4M2 24h10a3 3 0 1 1-3 3"/></svg><b>Tailwind</b><span>10 km/h faster, 300 m</span></li>
+</ul>
+<div id="bikes" role="group" aria-label="Bike">
+</div>
+<div id="task" role="status" hidden>
+<svg viewBox="0 0 64 72" aria-hidden="true"><path class="under" d="M14 58c22 4 6-22 22-20 12 1 12-6 12-12"/><path class="line" d="M14 58c22 4 6-22 22-20 12 1 12-6 12-12"/><circle class="from" cx="14" cy="58" r="8"/><circle class="pin" cx="48" cy="16" r="12.500"/><path class="flag" d="M44 9.500v13M44 9.500l9 4-9 4"/></svg>
+<div><b id="task-do"></b><span id="task-how"></span></div>
+</div>
+<button id="got" type="button" hidden><canvas id="got-bike" aria-hidden="true"></canvas><span><b id="got-name"></b>Collected for your profile</span><u>See it</u></button>
+<button id="more" type="button" hidden><span><i class="badge">Bike fact</i><em id="more-city"></em><b id="more-title"></b></span><u>Learn more</u></button>
+<div id="extras">
+<button id="share" type="button" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V4m-4.500 4L12 3.500 16.500 8M6 12.500V19a1.500 1.500 0 0 0 1.500 1.500h9A1.500 1.500 0 0 0 18 19v-6.500"/></svg>Share</button>
+<button id="watch" type="button" hidden><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path class="fill" d="M10 8.500v7l5.500-3.500z"/></svg>Replay</button>
+<button id="switch" type="button" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M4 8.5h14.5L15 5M20 15.5H5.5L9 19"/></svg>Switch bike</button>
+</div>
+<div id="bar">
+<button id="again" type="button" hidden>Try again</button>
+<button id="main" type="button"><svg class="ic" viewBox="0 0 24 24"><path class="fill" d="M7 5.5v13l11-6.5z"/></svg><span id="main-text">Ride</span></button>
+<div id="pace">
+<div id="gauge" role="group" aria-label="Bike, speed and energy">
+<b id="ridden"></b>
+<p><b id="speed">0</b><span id="unit">km/h</span></p>
+<div id="energy">
+<span class="battery"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M7 0H3.500L1 7.500h3.500L3 14l8-8.500H7z"/></svg><i id="battery"></i></span>
+<span class="legs"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M6 12.500C-2.500 7-.5 1.500 2.800 1.500 5 1.500 6 3.700 6 3.700s1-2.200 3.200-2.200C12.500 1.500 14.500 7 6 12.500z"/></svg><i id="legs"></i></span>
+</div>
+</div>
+<div id="keys" role="group" aria-label="Speed of time">
+<button id="restart" type="button" aria-label="Back to the start"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.3-5.2M7 3v4h4"/></svg></button>
+<button id="pause" type="button" aria-label="Pause"><svg class="ic" viewBox="0 0 24 24"><path class="thick" d="M8.5 6.5v11m7-11v11"/></svg></button>
+<button id="play" type="button" aria-label="Play"><svg class="ic" viewBox="0 0 24 24"><path class="fill" d="M7.5 5.5v13l11-6.5z"/></svg></button>
+<button id="fast" type="button" aria-label="Faster"><svg class="ic" viewBox="0 0 24 24"><path class="fill" d="M3.5 6.5v11l8-5.5zM12.5 6.5v11l8-5.5z"/></svg></button>
+<button id="fastest" type="button" aria-label="Fastest"><svg class="ic" viewBox="0 0 30 24"><path class="fill" d="M2.5 6.5v11l8-5.5zM11.5 6.5v11l8-5.5zM20.5 6.5v11l8-5.5z"/></svg></button>
+</div>
+</div>
+</div>
+</div>
+<section id="shelf" aria-labelledby="shelf-title">
+<header><button id="put-back" type="button" aria-label="Back"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5.500M11.500 5.500 5 12l6.500 6.500"/></svg></button><h2 id="shelf-title">Your replays</h2></header>
+<div id="shelf-list"></div>
+</section>
+<section id="profile" aria-label="Profile">
+<header><button id="leave-profile" type="button" aria-label="Back"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5.500M11.500 5.500 5 12l6.500 6.500"/></svg></button><input id="profile-name" type="text" maxlength="16" placeholder="Your name" aria-label="Your name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></header>
+<div id="profile-body"></div>
+<button id="share-profile" class="big" type="button">Share as a picture</button>
+</section>
+<section id="replay" aria-label="How you made your way" hidden>
+<canvas id="film" role="img" aria-label="A film of your line changing, and your time after each try"></canvas>
+<div>
+<button id="unwatch" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+<button id="rewatch" type="button" aria-label="Watch again"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.300-5.200M7 3v4h4"/></svg></button>
+<p id="film-note"></p>
+<button id="share-film" class="big" type="button">Share video</button>
+</div>
+</section>
+<dialog id="facts" aria-labelledby="facts-title">
+<header><b id="facts-title"></b><button id="close-facts" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+<div id="deal" tabindex="0" aria-label="Three cards, swipe for the next"></div>
+<footer><div id="dots" aria-hidden="true"></div><button id="next-fact" type="button">Next</button></footer>
+</dialog>
+<dialog id="card" aria-label="Share your ride">
+<button id="close-card" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+<img id="card-picture" alt="">
+<button id="card-send" class="big" type="button">Share</button>
+<button id="card-words" type="button">Copy as text</button>
+</dialog>
+<dialog id="menu" aria-label="Menu">
+<button id="my-profile" type="button"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="4"/><path d="M4.500 20c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/></svg>Your profile</button>
+<button id="account" type="button" hidden><svg class="ic" viewBox="0 0 24 24"><rect x="3.500" y="5.500" width="17" height="13" rx="1.500"/><path d="m4 7 8 6.500L20 7"/></svg><span>Your account</span></button>
+<button id="learn" type="button"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.600 2.300c-.700.400-1.100.900-1.100 1.700M12 16.700v.050"/></svg>How it works</button>
+<button id="explain" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="m3.500 6.500 5.500-2.500 6 2.500 5.500-2.500v13.500L15 20l-6-2.500L3.500 20zM9 4v13.500M15 6.500V20"/></svg>What’s on the map</button>
+<button id="sound" class="sound" type="button"><svg class="ic" viewBox="0 0 24 24"><path class="fill" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="on" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg><span class="on">Sound is on</span><span class="off">Sound is off</span></button>
+<button id="tell" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M5.500 5h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H12l-4.500 3.500V17h-2a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M8 9.500h8M8 13h5"/></svg>Tell us what you think</button>
+<button id="reset" type="button" hidden>Reset</button>
+<p id="legal" hidden><a href="/privacy.html" target="_blank">Privacy</a><a href="/rules.html" target="_blank">Rules</a><a href="/imprint.html" target="_blank">Imprint</a></p>
+<button id="close-menu" type="button">Close</button>
+</dialog>
+<dialog id="cities" aria-label="Cities"><div id="city-list"></div><button id="close-cities" type="button">Close</button></dialog>
+<dialog id="key" aria-labelledby="key-title">
+<header><b id="key-title">What’s on the map</b><button id="close-key" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+<ul>
+<li><svg viewBox="0 0 48 26" aria-hidden="true"><path stroke="#b9bac2" stroke-width="16" d="M0 13h48"/><path stroke="#fff" stroke-width="14" d="M0 13h48"/><path class="mine" stroke-width="9" d="M0 13h48"/><path stroke="#fff" stroke-width="2" d="m13 9.500 4 3.500-4 3.500M31 9.500l4 3.500-4 3.500"/></svg><b>Your way</b><span>Green rim: good for bikes</span></li>
+<li><svg viewBox="0 0 48 26" aria-hidden="true"><path fill="#e8361f" d="M24 26 15 14.500A10.200 10.200 0 1 1 33 14.500z"/><path fill="#fff" d="M20.500 4h1.600l7 3-7 3v5h-1.600z"/></svg><b>Goal</b><span></span></li>
+<li><svg viewBox="0 0 48 26" aria-hidden="true"><path stroke="#c6c0b3" stroke-width="13" d="M0 13h48"/><path stroke="#fff" stroke-width="10.500" d="M0 13h48"/><path stroke="#006645" stroke-width="5.5" d="M0 13h48"/><path stroke="#fff" stroke-width="1.4" d="M0 13h48"/><rect x="13" y="4" width="22" height="18" rx="0" fill="#006645" stroke="#fff" stroke-width="1.500"/><text x="24" y="17.200">V1</text></svg><b>Bike highway</b><span>+3 km/h</span></li>
+<li><svg viewBox="0 0 48 26" aria-hidden="true"><path stroke="#c6c0b3" stroke-width="13" d="M0 13h48"/><path stroke="#fff" stroke-width="10.500" d="M0 13h48"/><path stroke="#008a5a" stroke-width="4" d="M0 13h48"/><rect x="13" y="4" width="22" height="18" rx="9" fill="#008a5a" stroke="#fff" stroke-width="1.500"/><text x="24" y="17.200">4</text></svg><b>Main bike route</b><span>+2 km/h</span></li>
+<li><svg viewBox="0 0 48 26" aria-hidden="true"><path stroke="#c6c0b3" stroke-width="13" d="M0 13h48"/><path stroke="#a6e6c4" stroke-width="10.500" d="M0 13h48"/></svg><b>Bike street</b><span>+2 km/h</span></li>
+<li><svg viewBox="0 0 48 26" aria-hidden="true"><path stroke="#c6c0b3" stroke-width="13" d="M0 13h48"/><path stroke="#fff" stroke-width="10.500" d="M0 13h48"/><path stroke="#00915f" stroke-width="2.4" d="M0 13h48"/></svg><b>Bike path</b><span>+1 km/h</span></li>
+<li><svg viewBox="0 0 48 26" aria-hidden="true"><path stroke="#c6c0b3" stroke-width="13" d="M0 13h48"/><path stroke="#fff" stroke-width="10.500" d="M0 13h48"/><path stroke="#00915f" stroke-width="2.4" stroke-dasharray="6 5" d="M0 13h48"/></svg><b>Bike lane</b><span>+1 km/h</span></li>
+<li><svg viewBox="0 0 48 26" aria-hidden="true"><path stroke="#dfa92f" stroke-width="13" d="M0 13h48"/><path stroke="#ffdf70" stroke-width="10.500" d="M0 13h48"/></svg><b>Main road</b><span></span></li>
+<li><svg viewBox="0 0 48 26" aria-hidden="true"><path stroke="#c6c0b3" stroke-width="13" d="M0 13h48"/><path stroke="#dccbb2" stroke-width="10.500" d="M0 13h48"/><path stroke="#ab987b" stroke-width="9" stroke-dasharray="1.800 4" d="M0 13h48"/></svg><b>Cobbles</b><span>They slow you down</span></li>
+<li id="key-jam"><svg viewBox="0 0 48 26" aria-hidden="true"><path stroke="#ff9a3d" stroke-width="9" d="M0 13h24"/><path stroke="#e8361f" stroke-width="9" d="M24 13h24"/></svg><b>Traffic jam</b><span>Orange is slow, red is slower</span></li>
+<li><svg viewBox="0 0 48 26" aria-hidden="true"><rect x="17" y="1" width="14" height="24" rx="4.500" fill="#3a4152"/><circle cx="24" cy="6.500" r="2.800" fill="#ff5a40"/><circle cx="24" cy="13" r="2.800" fill="#ffd23f"/><circle cx="24" cy="19.500" r="2.800" fill="#22c98a"/></svg><b>Traffic light</b><span>The same rhythm on every try</span></li>
+<li id="key-group"><svg viewBox="0 0 48 26" aria-hidden="true"><circle cx="24" cy="13" r="12.500" fill="#12111c"/><path stroke="#fff" stroke-width="2.200" d="M14.500 13h6M17.500 10v6M24 10.500h7v5h-7z"/></svg><b>Group of riders</b><span>How many, and until which minute they wait</span></li>
+<li id="key-dots"><svg viewBox="0 0 48 26" aria-hidden="true"><path stroke="#12111c" stroke-width="11" stroke-linecap="round" d="M7 13h34"/><path stroke="#ffe019" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 11" d="M8 13h33"/></svg><b>New bike lane</b><span>Each dot takes time off, once. Big dots, from 2025 and 2026, seven times as much. Dashes: announced for 2027</span></li>
+<li><canvas id="key-treat" width="144" height="78" aria-hidden="true"></canvas><b>Pastry</b><span>Takes seconds off your time</span></li>
+<li><svg viewBox="0 0 48 26" aria-hidden="true"><path fill="#2f55b5" d="M19 3h15v15l-5 5H14V8z"/><path fill="#fff" fill-rule="evenodd" d="M19 6.500h10v10H19zM20.700 8.500v3.500h6.600V8.500zM20.700 14v1.400h1.600V14zM25.700 14v1.400h1.600V14zM18.700 18h2.400v1.800h-2.400zM26.900 18h2.400v1.800h-2.400z"/></svg><b>Station</b><span>To find your way</span></li>
+</ul>
+</dialog>
+<dialog id="log" aria-labelledby="log-title">
+<header><b id="log-title">What happened</b><button id="close-log" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+<label for="tell-words">What did you like, what didn’t work, what is missing?</label>
+<textarea id="tell-words" rows="5" maxlength="2000"></textarea>
+<p id="tell-where"></p>
+<label class="tick"><input id="tell-diary" type="checkbox">Add the error report</label>
+<details><summary>What is in the report</summary><p>When you played, what went wrong, and your browser and screen size.</p><pre id="diary"></pre></details>
+<p id="tell-note" role="status"></p>
+<button id="tell-send" class="big" type="button">Send</button>
+</dialog>
+<div id="resuming" role="status">Back to your ride</div>
+<small id="source" title="Heights: SRTM data courtesy of the U.S. Geological Survey, and produced using Copernicus data and information funded by the European Union, EU-DEM layers.">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, Overture Maps Foundation<br>Heights: USGS SRTM, EU Copernicus EU-DEM</small>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
