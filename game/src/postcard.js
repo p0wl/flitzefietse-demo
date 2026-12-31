@@ -2,7 +2,8 @@
 // still have to find theirs. 1080 × 1350 points, drawn on 540 × 675 units.
 import { INK, PAPER, YELLOW, lane, medal as plate, skyline } from './art.js';
 import { BODY, HEAD, paint, slant } from './draw.js';
-import { NAME } from './name.js';
+import { drawLogo } from './logo.js';
+import { WIDE_ON_DARK } from './logo-art.js';
 import { blank } from './props.js';
 import { LANE } from './scenery.js';
 import { drawBike } from './sprites.js';
@@ -95,8 +96,8 @@ export function postcard({ of, city, date, night = false, bike, rides, levels = 
 
   c.fillStyle = INK;
   c.fillRect(0, HIGH - 56, WIDE, 56);
-  words(NAME, EDGE, HIGH - 18, 28, { colour: YELLOW });
-  words(where || 'Which way would you ride?', WIDE - EDGE, HIGH - 21, 18, { big: false, colour: '#fff', align: 'right', room: 330 });
+  const logo = drawLogo(c, WIDE_ON_DARK, EDGE, HIGH - 47, 38);
+  words(where || 'Which way would you ride?', WIDE - EDGE, HIGH - 21, 18, { big: false, colour: '#fff', align: 'right', room: WIDE - 2 * EDGE - logo - 16 });
   return paper;
 }
 

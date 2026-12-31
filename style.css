@@ -74,3 +74,4 @@ main td, main th { padding: 8px 8px 8px 0; border-top: 1.5px solid var(--ink); t
 .demo-note { padding: 8px 10px; background: #fff3b0; font-size: 14px; }
 #pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
 #pick [aria-pressed=true] { background: var(--yellow); color: var(--ink); }
+#about h1 svg { display: block; width: min(100%, 320px); }

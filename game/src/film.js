@@ -15,7 +15,8 @@ import { Names, Tiles } from './tiles.js';
                                       
                                       
                                       
-import { NAME } from './name.js';
+import { drawLogo } from './logo.js';
+import { WIDE_ON_LIGHT } from './logo-art.js';
 
 const LONG = 15; // seconds that all changes and tries take at most, without the end
 const END = 3.4; // seconds the best way stays
@@ -81,7 +82,7 @@ export class Film {
                                                                                                                                                                                
                           
 
-  // `mark` adds the game's name, and `who` says whose way it is, if not the player's own. `foot` keeps points free at the
+  // `mark` adds the game's logo, and `who` says whose way it is, if not the player's own. `foot` keeps points free at the
   // bottom of the sheet, for the buttons.
   constructor(city      , town      , log, w, h, { gold = 0, mark = false, who = '', ratio = 2, foot = 14 } = {}) {
     Object.assign(this, { city, town, w, h, gold, mark, who, ratio, low: LOW + foot, night: city.look === 'night', t: 0 }, script(city, log));
@@ -280,14 +281,10 @@ export class Film {
     c.textAlign = 'left';
     const write = (text        , u        , v, font, colour = C.ink, most = undefined) => { c.font = font.replace('$', font.startsWith('900') ? HEAD : FONT); c.fillStyle = colour; c.fillText(text, u, v, most); };
     const left = x + 104;
-    write(this.who || (city.levelName ?? (city.own ? 'Own challenge' : city.name)), left, y + 25, '700 15px $', C.ink, wide - (this.mark ? 196 : 120));
+    write(this.who || (city.levelName ?? (city.own ? 'Own challenge' : city.name)), left, y + 25, '700 15px $', C.ink, wide - (this.mark ? 250 : 120));
     write(time === null ? '–:––' : clockText(time), left - 2, y + 66, '900 47px $');
     const wideTime = c.measureText('00:00').width;
-    if (this.mark) {
-      c.textAlign = 'right';
-      write(NAME, x + wide - 18, y + 25, '900 17px $', C.route);
-      c.textAlign = 'left';
-    }
+    if (this.mark) drawLogo(c, WIDE_ON_LIGHT, x + wide - 134, y + 7, 21);
     const won = end && best && this.gold ? medal(this.gold, best.time) : null;
     if (won) {
       const pop = soft(part(t, this.end, this.end + 0.3));

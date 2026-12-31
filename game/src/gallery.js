@@ -8,7 +8,8 @@ import { blank } from './props.js';
 import { BIKES } from './ride.js';
 import { LANE } from './scenery.js';
 import { drawBike } from './sprites.js';
-import { NAME } from './name.js';
+import { drawLogo } from './logo.js';
+import { WIDE_ON_LIGHT } from './logo-art.js';
 
 const [INK, SOFT] = [DARK, '#565b70'];
 const PALE = '#e3e8f0'; // a level without a medal
@@ -252,7 +253,7 @@ export function poster({ progress, today, cityOf, name, link }) {
     });
     y += ROW;
   }
-  words(NAME, EDGE, high - 28, 26, { colour: INK });
-  words(link ? link.replace(/^https?:\/\//, '') : 'Which way would you ride?', WIDE - EDGE, high - 30, 16, { big: false, align: 'right', colour: SOFT, room: 340 });
+  const logo = drawLogo(c, WIDE_ON_LIGHT, EDGE, high - 58, 40);
+  words(link ? link.replace(/^https?:\/\//, '') : 'Which way would you ride?', WIDE - EDGE, high - 30, 16, { big: false, align: 'right', colour: SOFT, room: WIDE - 2 * EDGE - logo - 16 });
   return paper;
 }
