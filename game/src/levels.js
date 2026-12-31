@@ -834,3 +834,5 @@ function tour(city      ) {
 }
 
 const via = (city      , from        , stop, todo) => city.stops.get(stop).home[from] + city.onward(stop, todo.filter((n) => n !== stop));
+
+[LEVELS.hamburg[2], LEVELS.hamburg[3]] = [LEVELS.hamburg[3], LEVELS.hamburg[2]];
