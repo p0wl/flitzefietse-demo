@@ -498,6 +498,24 @@ export class MapView {
     c.stroke();
   }
 
+  // A light: a dot from far away. From close by the place of the lamp says it too, for everyone who can't tell red from green.
+  signal(c     , x        , y        , r        , colour        ) {
+    if (r <= 6) {
+      disc(c, x, y, r, C.ink);
+      disc(c, x, y, r - 1.3, C[colour]);
+      return;
+    }
+    const k = r / 7.5;
+    c.fillStyle = C.ink;
+    c.beginPath();
+    c.roundRect(x - 6.5 * k, y - 11.5 * k, 13 * k, 23 * k, 5 * k);
+    c.fill();
+    for (const [i, each] of ['red', 'yellow', 'green'].entries()) {
+      const on = each === colour;
+      disc(c, x, y + (i - 1) * 6.2 * k, (on ? 4.3 : 1.7) * k, on ? C[each] : '#5b6074');
+    }
+  }
+
   // The lights on the way, as this rider meets them
   stops(c     , city      , route       , ride      , clock        ) {
     const lost = [];
@@ -511,13 +529,8 @@ export class MapView {
         this.lamp(c, x, y);
         continue;
       }
-      disc(c, x, y, r, C.ink);
       const colour = i >= free || (ride.mass && leg.start + leg.length > ride.d) ? 'green' : city.signal(leg.to, leg.street, clock);
-      disc(c, x, y, r - (r > 6 ? 2.5 : 1.3), C[colour]);
-      if (colour === 'red') { // a bar as on a no entry sign, for everyone who can't tell red from green
-        c.fillStyle = '#fff';
-        c.fillRect(x - r * 0.42, y - r * 0.14, r * 0.84, r * 0.28);
-      }
+      this.signal(c, x, y, r, colour);
       const s = waits?.get(leg.to);
       if (!s) continue;
       const close = lost.find((l) => Math.abs(l.x - x) < 56 && Math.abs(l.y - y) < 24);
