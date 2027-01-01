@@ -100,8 +100,8 @@ function sleepers(c     , view         , city      , time        ) {
 
 // Where the way comes from a side street to a light that is off: a sign to give way
 function yielding(c     , view         , city      , route       ) {
-  for (const [i, { to, street }] of route.legs.entries()) {
-    if (!route.legs[i + 1] || !city.yields(to, street)) continue;
+  for (const [i, { to, street, pass }] of route.legs.entries()) {
+    if (!route.legs[i + 1] || pass || !city.yields(to, street)) continue;
     const [x, y] = [view.px(city.nodes[to][0]), view.py(city.nodes[to][1])];
     if (x < -9 || y < -9 || x > view.w + 9 || y > view.h + 9) continue;
     c.beginPath();

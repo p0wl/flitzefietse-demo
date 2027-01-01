@@ -516,6 +516,22 @@ export class MapView {
     }
   }
 
+  // A light that isn't for bikes that go this way: a green disc with a tick, which never changes
+  past(c     , x        , y        , r        ) {
+    disc(c, x, y, r + 1.5, '#fff');
+    disc(c, x, y, r, '#00915f');
+    if (r < 5) return;
+    const k = r / 7.5;
+    c.strokeStyle = '#fff';
+    c.lineWidth = 2.2 * k;
+    c.lineCap = c.lineJoin = 'round';
+    c.beginPath();
+    c.moveTo(x - 3.6 * k, y + 0.2 * k);
+    c.lineTo(x - 1 * k, y + 2.9 * k);
+    c.lineTo(x + 3.8 * k, y - 2.8 * k);
+    c.stroke();
+  }
+
   // The lights on the way, as this rider meets them
   stops(c     , city      , route       , ride      , clock        ) {
     const lost = [];
@@ -523,8 +539,12 @@ export class MapView {
     const r = Math.max(4, Math.min(7.5, 3 + this.s * 25));
     const free = city.groups.size && !ride.clock && route.legs.length ? foresee(route, ride.bike).free : Infinity; // for whom drew a critical mass, the lights behind it are green
     for (const [i, leg] of route.legs.entries()) {
-      if (!leg.light) continue;
+      if (!leg.light && !(leg.pass && city.lights.has(leg.to))) continue;
       const [x, y] = [this.px(city.nodes[leg.to][0]), this.py(city.nodes[leg.to][1])];
+      if (leg.pass) {
+        this.past(c, x, y, r);
+        continue;
+      }
       if (route.greens.has(leg.to)) {
         this.lamp(c, x, y);
         continue;

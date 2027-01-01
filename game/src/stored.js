@@ -4,4 +4,4 @@ export const COURSES = {};
 export const ROLLS = {};
 export const PREVIEW = false;
 export const WEBSITE = true;
-export const VERSION = '0544b2a';
+export const VERSION = 'f46b473';

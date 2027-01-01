@@ -126,7 +126,10 @@ async function lay(d) {
     if (s.a !== s.b) links[s.b].push({ street: s, to: s.a });
   }
   const shapes = (list) => list.map((rings) => rings.map(pairs));
-  return { d, nodes, streets, cells, links, ground, water: shapes(d.water), parks: shapes(d.parks) };
+  const passes = new Set        (); // ways through a junction on which no light is for bikes: junction, street in, street out
+  const ways = d.pass ?? [];
+  for (let i = 0; i < ways.length; i += 3) passes.add(`${ways[i]} ${ways[i + 1]} ${ways[i + 2]}`);
+  return { d, nodes, streets, cells, links, ground, passes, water: shapes(d.water), parks: shapes(d.parks) };
 }
 
 // Does a spot lie inside an outline?
@@ -173,7 +176,7 @@ export class City {
                                                                                                                                                                        
                                                                                                                                               
                                                                                                                                                 
-                                                                                                                                                    
+                                                                                                                                                                                 
                                                                                                                                                              
                                                                                                                                
                                                                                                                                                                   
@@ -204,7 +207,7 @@ export class City {
     this.name = d.name;
     this.size = d.size;
     this.frame = d.frame;
-    for (const part of ['nodes', 'streets', 'cells', 'links', 'ground', 'water', 'parks']) this[part] = maps[id][part];
+    for (const part of ['nodes', 'streets', 'cells', 'links', 'passes', 'ground', 'water', 'parks']) this[part] = maps[id][part];
     this.fenced = []; // streets nobody gets into all day
     this.extra = 0; // streets that a level adds (src/levels.ts)
     this.ferries = []; // those among them that are ferries. Each has its timetable in `ferry`
@@ -451,6 +454,11 @@ export class City {
   // Do these two junctions share their lights? Then they are one big crossing.
   sameLights(a, b) {
     return this.lights.has(a) && this.lights.get(a)?.offset === this.lights.get(b)?.offset;
+  }
+
+  // Does a bike that turns from one street into the other meet no light here, as its path leads around it? See tools/lights.py
+  passing(node        , from        , to        ) {
+    return this.passes.has(`${node} ${from.i} ${to.i}`);
   }
 
   // What the light at a junction shows at this second to someone coming along this street

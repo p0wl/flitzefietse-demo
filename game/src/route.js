@@ -48,17 +48,23 @@ export class Route {
     return left.length > this.city.spare ? left : [];
   }
 
-  // Work out the legs: { street, from, to, start, length, forward, light }, start in metres from the
+  // Work out the legs: { street, from, to, start, length, forward, light, pass }, start in metres from the
   // beginning. `light` says whether a traffic light ends the leg. A big crossing stops the bike only once.
+  // `pass` says that there is one which isn't for bikes that go this way.
   measure() {
     this.state = {}; // another one after each change
     let start = 0;
+    let held = false; // has the crossing that the bike is on had its light?
     this.legs = [];
     for (let i = 1; i < this.nodes.length; i++) {
       const [from, to] = [this.nodes[i - 1], this.nodes[i]];
       const street = this.city.link(from, to);
-      const light = this.city.lights.has(to) && to !== this.city.goal && !(i > 1 && this.city.sameLights(from, to));
-      this.legs.push({ street, from, to, start, length: street.length, forward: street.a === from, light });
+      held &&= this.city.sameLights(from, to);
+      const next = this.nodes[i + 1];
+      const pass = !held && next !== undefined && (this.city.lights.has(to) || Boolean(this.city.dark?.has(to))) && this.city.passing(to, street, this.city.link(to, next));
+      const light = this.city.lights.has(to) && to !== this.city.goal && !held && !pass;
+      held ||= light;
+      this.legs.push({ street, from, to, start, length: street.length, forward: street.a === from, light, pass });
       start += street.length;
     }
     this.length = start;

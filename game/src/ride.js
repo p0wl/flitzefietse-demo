@@ -8,7 +8,7 @@ const TURN = 25; // metres of detour that are worth a turn less, for each radian
 export const STEP = 0.05; // seconds
 // The version of everything that decides a time: this file, route.ts, city.ts, levels.ts and the maps. It goes up when the same
 // ride takes another time than before, as a server refuses rides of another version than the day was made for.
-export const RULES = '4';
+export const RULES = '5';
 
 const KMH = 1 / 3.6;
 const BRAKE = 2.6; // m/s²
@@ -280,7 +280,7 @@ export class Ride {
         const turn = Math.cos(this.city.leaving(leg.to, next.street) - this.city.leaving(leg.to, leg.street)); // -1 is straight on
         v = 3 + 3.5 * (1 - turn);
         if (this.spec.corners) v = Math.max(v, 9.5); // it doesn't have to brake for them
-        if (this.city.yields(leg.to, leg.street)) v = Math.min(v, YIELD);
+        if (!leg.pass && this.city.yields(leg.to, leg.street)) v = Math.min(v, YIELD);
         // Too close to stop for a light that has just changed: ride on.
         const canStop = far >= (this.v * this.v) / (2 * BRAKE) * 0.9;
         if (canStop && leg.light && !this.mass && !greens.has(leg.to) && !this.city.green(leg.to, leg.street, this.clock)) {
